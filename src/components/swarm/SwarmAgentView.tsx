@@ -145,6 +145,33 @@ export function SwarmAgentView(props: SwarmAgentViewProps) {
           )}
         </div>
 
+        {view.lanes.length > 1 && (
+          <div className="mb-6 rounded-2xl border border-swarm-line bg-swarm-raised p-3">
+            <p className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-swarm-muted">
+              <span>Parallel agents</span>
+              <span>
+                {view.lanes.filter((lane) => lane.state !== "working").length}/{view.lanes.length} done
+                {view.conflicts > 0 ? ` · ${view.conflicts} merged conflicts` : ""}
+              </span>
+            </p>
+            <ul className="space-y-1.5">
+              {view.lanes.map((lane, index) => (
+                <li key={lane.taskId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                  <span
+                    className={`flex size-5 items-center justify-center rounded-full text-[10px] font-bold ${lane.state === "done" ? "bg-swarm-violet text-swarm-text" : lane.state === "failed" ? "bg-destructive text-destructive-foreground" : "animate-pulse bg-swarm-line text-swarm-text"}`}
+                  >
+                    {index + 1}
+                  </span>
+                  <span dir="auto" className="truncate text-swarm-text">{lane.title}</span>
+                  <span className="font-mono text-[10px] text-swarm-dim">
+                    {lane.state === "working" ? `${(lane.chars / 1000).toFixed(1)}k` : lane.state === "done" ? "✓" : "✕"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="space-y-6">
           <SwarmTimeline steps={steps} />
           <SwarmChecklistCard title={goal || "Launch checklist"} tasks={view.tasks} />

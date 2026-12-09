@@ -21,6 +21,7 @@ import { DesignTools } from "@/components/workbench/DesignTools";
 import { DESIGN_SCRIPT, describeDesignChange, type DesignChange, type DesignPick } from "@/lib/design-mode";
 import { buildPreviewHtml, listPreviewPages } from "@/lib/artifact-parser";
 import { previewEntry } from "@/lib/preview-project";
+import { CodeRunnerPreview } from "@/components/workbench/CodeRunnerPreview";
 import { answerCloudCall, type CloudConnection } from "@/lib/cloud-bridge";
 import type { WorkspaceFile } from "@/lib/types";
 
@@ -249,6 +250,8 @@ export function PreviewFrame({
   };
 
   const hasFiles = Object.keys(files).length > 0;
+  // Projects without a web page (Python, Go, Rust, Java, …) get the multi-language runner.
+  const runnerMode = hasFiles && pages.length === 0 && !previewEntry(files, activePage);
   const errorCount = logs.filter((entry) => entry.level === "error").length;
   const frameSize = device === "desktop" ? null : DEVICES[device];
   const scale =
@@ -441,6 +444,12 @@ export function PreviewFrame({
               </div>
             )}
           </div>
+        ) : runnerMode ? (
+          <CodeRunnerPreview
+            files={files}
+            ensureProject={ensureProject}
+            onLog={(level, text) => setLogs((previous) => [...previous.slice(-199), { level, text }])}
+          />
         ) : frameSize ? (
           <div
             style={{
@@ -478,7 +487,7 @@ export function PreviewFrame({
             <Loader2 className="size-3.5 animate-spin text-primary" /> Updating preview
           </div>
         )}
-        {frameSize && hasFiles && (
+        {frameSize && hasFiles && !runnerMode && (
           <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-border bg-background/90 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground backdrop-blur">
             {frameSize.width} × {frameSize.height} · {Math.round(scale * 100)}%
           </span>

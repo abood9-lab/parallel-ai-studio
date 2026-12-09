@@ -88,7 +88,7 @@ export function swarmRolePrompt(role: SwarmRole): string {
         "ROLE: ARCHITECT. Analyse the goal and the current files. Write a short blueprint: stack, folder structure and key decisions (max 12 lines).",
         "Do NOT write any code files, boltArtifact blocks or commands.",
         'End with exactly one plan block: <swarmPlan>{"tasks":[{"title":"Create index.html layout and styles.css","role":"coder"},{"title":"Run npm install && npm run build","role":"devops"}]}</swarmPlan>',
-        `Use 2-${SWARM_MAX_TASKS} tasks in build order. role is "coder" (writes files) or "devops" (runs checks in the Daytona sandbox). Each coder task must be a concrete, self-contained chunk. Finish with a devops verification task. Task titles in the user's language.`,
+        `Use 2-${SWARM_MAX_TASKS} tasks in build order. role is "coder" (writes files) or "devops" (runs checks in the Daytona sandbox). Each coder task must be a concrete, self-contained chunk. Consecutive coder tasks are run IN PARALLEL by separate coder agents, so give each one its own files (never two coder tasks editing the same file) and put shared foundations (package.json, types, layout) in an earlier task followed by a devops check. Finish with a devops verification task. Task titles in the user's language.`,
       ].join("\n");
     case "coder":
       return [
@@ -113,7 +113,7 @@ export function swarmRolePrompt(role: SwarmRole): string {
 }
 
 export function coderTaskPrompt(task: SwarmTask, note: string): string {
-  return `Supervisor → Coder: implement task "${task.title}".${note ? `\nUser guidance: ${note}` : ""}`;
+  return `Supervisor → Coder: implement task "${task.title}". Other coder agents are working on the other tasks at the same time: only write the files this task needs and do not rewrite files owned by other tasks.${note ? `\nUser guidance: ${note}` : ""}`;
 }
 
 export function devopsTaskPrompt(task: SwarmTask, note: string): string {
@@ -126,4 +126,61 @@ export function reviewerPrompt(report: string): string {
 
 export function fixTaskPrompt(review: string): string {
   return `Supervisor → Coder: apply the reviewer's fix plan below, then stop.\n\n${review.slice(0, 6000)}`;
+}
+
+/** Most coder agents that write code at the same time. */
+export const SWARM_PARALLEL_LIMIT = 4;
+
+/** Runs worker over items with at most `limit` running at once; results keep the input order. */
+export async function runParallel<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const lanes = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      const item = items[index] as T;
+      results[index] = await worker(item, index);
+    }
+  });
+  await Promise.all(lanes);
+  return results;
+}
+
+export interface ParallelOutput<F> {
+  taskId: string;
+  files: Record<string, F>;
+}
+
+/** Supervisor merge: combines files from agents that ran in parallel. When two agents wrote the
+ *  same path, the task later in the plan wins and the clash is reported as a conflict. */
+export function mergeParallelOutputs<F>(outputs: readonly ParallelOutput<F>[]): {
+  files: Record<string, F>;
+  conflicts: { path: string; taskIds: string[] }[];
+} {
+  const files: Record<string, F> = {};
+  const owners: Record<string, string[]> = {};
+  for (const output of outputs)
+    for (const [path, file] of Object.entries(output.files)) {
+      files[path] = file;
+      (owners[path] ??= []).push(output.taskId);
+    }
+  const conflicts = Object.entries(owners)
+    .filter(([, ids]) => ids.length > 1)
+    .map(([path, taskIds]) => ({ path, taskIds }));
+  return { files, conflicts };
+}
+
+/** Splits a plan into consecutive batches: coder tasks next to each other run together. */
+export function swarmBatches(tasks: readonly SwarmTask[]): SwarmTask[][] {
+  const batches: SwarmTask[][] = [];
+  for (const task of tasks) {
+    const last = batches.at(-1);
+    if (task.role === "coder" && last?.[0]?.role === "coder") last.push(task);
+    else batches.push([task]);
+  }
+  return batches;
 }

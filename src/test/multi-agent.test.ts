@@ -33,3 +33,36 @@ describe("parseSwarmPlan", () => {
     expect(fallbackSwarmPlan("goal").map((t) => t.role)).toEqual(["coder", "devops"]);
   });
 });
+
+import { mergeParallelOutputs, runParallel, swarmBatches } from "@/lib/multi-agent";
+
+describe("parallel coder agents", () => {
+  it("groups consecutive coder tasks into one parallel batch", () => {
+    const plan = parseSwarmPlan(
+      '<swarmPlan>{"tasks":[{"title":"A","role":"coder"},{"title":"B","role":"coder"},{"title":"Check","role":"devops"},{"title":"C","role":"coder"}]}</swarmPlan>',
+    )!;
+    expect(swarmBatches(plan).map((b) => b.map((t) => t.title))).toEqual([["A", "B"], ["Check"], ["C"], ["Install, build and verify the project"]]);
+  });
+
+  it("runs tasks at the same time, up to the limit", async () => {
+    let running = 0;
+    let peak = 0;
+    const out = await runParallel([1, 2, 3, 4, 5], 3, async (n) => {
+      running++; peak = Math.max(peak, running);
+      await new Promise((r) => setTimeout(r, 10));
+      running--;
+      return n * 2;
+    });
+    expect(peak).toBe(3);
+    expect(out).toEqual([2, 4, 6, 8, 10]);
+  });
+
+  it("merges agent files and reports the same file written twice", () => {
+    const merged = mergeParallelOutputs([
+      { taskId: "t1", files: { "a.ts": "1", "shared.ts": "x" } },
+      { taskId: "t2", files: { "b.ts": "2", "shared.ts": "y" } },
+    ]);
+    expect(merged.files).toEqual({ "a.ts": "1", "b.ts": "2", "shared.ts": "y" });
+    expect(merged.conflicts).toEqual([{ path: "shared.ts", taskIds: ["t1", "t2"] }]);
+  });
+});

@@ -19,5 +19,15 @@ export interface SwarmView {
   paused: boolean;
   awaitingApproval: boolean;
   fixes: number;
+  /** Coder agents running at the same time in the current parallel batch. */
+  lanes: SwarmLane[];
+  conflicts: number;
+}
+
+export interface SwarmLane {
+  taskId: string;
+  title: string;
+  state: "working" | "done" | "failed";
+  chars: number;
 }
 

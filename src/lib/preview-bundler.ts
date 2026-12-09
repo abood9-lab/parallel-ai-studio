@@ -75,3 +75,9 @@ export async function bundlePreview(files: Record<string, WorkspaceFile>, page: 
   html = html.replace(/<\/body>/i, `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script></body>`);
   return buildPreviewHtml({ "index.html": { path: "index.html", content: html, language: "html" } }, "index.html", headExtra + compiled);
 }
+/** Strips TypeScript types so a plain .ts program can run in the browser runner. */
+export async function transpileTs(code: string): Promise<string> {
+  const esbuild = await compiler();
+  const result = await esbuild.transform(code, { loader: "ts", format: "esm", target: "es2022" });
+  return result.code;
+}

@@ -49,7 +49,7 @@ import { inferAppPlatform, type AppPlatform } from "@/lib/app-platforms";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { ChatHome, type ChatProject } from "@/components/chat/ChatHome";
-import type { SwarmView, SwarmCommandLog } from "@/components/swarm/swarm-types";
+import type { SwarmView, SwarmCommandLog, SwarmLane } from "@/components/swarm/swarm-types";
 import {
   SWARM_MAX_FIX_ATTEMPTS,
   SWARM_MAX_ROUNDS,
@@ -58,6 +58,10 @@ import {
   fallbackSwarmPlan,
   fixTaskPrompt,
   parseSwarmPlan,
+  mergeParallelOutputs,
+  runParallel,
+  swarmBatches,
+  SWARM_PARALLEL_LIMIT,
   reviewerPrompt,
   type SwarmRole,
   type SwarmTask,
@@ -887,6 +891,44 @@ export function ChatWorkspace({
     [generate, sandboxProject, runInSandbox],
   );
 
+  /** One background agent turn: streams a reply without touching the visible chat, for agents running in parallel. */
+  const generateQuiet = useCallback(
+    async (turnHistory: ChatMessage[], role: SwarmRole, signal: AbortSignal, onProgress: (chars: number) => void) => {
+      let text = "";
+      const response = await callChat(
+        {
+          messages: toApiMessages(turnHistory),
+          files: Object.values(filesRef.current).map(({ path, content }) => ({ path, content: content.slice(0, 200000) })),
+          mode: "swarm",
+          swarmRole: role,
+        },
+        signal,
+      );
+      if (!response.ok || !response.body) {
+        const failure = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(failure.error || `Request failed (${response.status})`);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      const structured = response.headers.get("Content-Type")?.includes("application/x-ndjson");
+      const decodeEvents = chatStreamDecoder((event) => {
+        if (event.type === "text") text += event.text;
+        else if (event.type === "error") throw new Error(event.message);
+      });
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        if (structured) decodeEvents(chunk); else text += chunk;
+        onProgress(text.length);
+      }
+      const tail = decoder.decode();
+      if (structured) decodeEvents(tail, true); else text += tail;
+      return text;
+    },
+    [callChat],
+  );
+
   /** Multi-agent loop: architect plans, coder writes, devops verifies in Daytona, reviewer diagnoses failures. */
   const runSwarm = useCallback(
     async (currentId: string, turnHistory: ChatMessage[]) => {
@@ -915,6 +957,8 @@ export function ChatWorkspace({
         paused: false,
         awaitingApproval: false,
         fixes: 0,
+        lanes: [],
+        conflicts: 0,
       });
       const stopped = () => swarmStopRef.current;
       const takeNote = () => {
@@ -1017,15 +1061,66 @@ export function ChatWorkspace({
           fallbackSwarmPlan(turnHistory.at(-1)?.content ?? "Build the app");
         patch({ tasks });
 
-        for (const task of tasks) {
-          if (round >= SWARM_MAX_ROUNDS || !(await gate())) break;
-          setTask(task.id, { status: "in_progress" });
-          if (task.role === "coder") {
-            await turn("coder", coderTaskPrompt(task, takeNote()));
+        let halted = false;
+        for (const batch of swarmBatches(tasks)) {
+          if (halted || round >= SWARM_MAX_ROUNDS || !(await gate())) break;
+          const first = batch[0];
+          if (!first) continue;
+          if (first.role === "coder" && batch.length === 1) {
+            setTask(first.id, { status: "in_progress" });
+            await turn("coder", coderTaskPrompt(first, takeNote()));
             if (stopped()) break;
-            setTask(task.id, { status: "completed" });
+            setTask(first.id, { status: "completed" });
             continue;
           }
+          if (first.role === "coder") {
+            // Parallel batch: every coder agent works at the same time; the supervisor merges.
+            round += 1;
+            const note = takeNote();
+            const controller = new AbortController();
+            const watch = setInterval(() => { if (stopped()) controller.abort(); }, 300);
+            patch({ active: "coder", round, status: `${batch.length} coder agents working in parallel…`, lanes: batch.map((task) => ({ taskId: task.id, title: task.title, state: "working", chars: 0 })) });
+            const setLane = (id: string, update: Partial<SwarmLane>) =>
+              patch((view) => ({ lanes: view.lanes.map((lane) => (lane.taskId === id ? { ...lane, ...update } : lane)) }));
+            for (const task of batch) setTask(task.id, { status: "in_progress" });
+            const outputs = await runParallel(batch, SWARM_PARALLEL_LIMIT, async (task) => {
+              const prompt: ChatMessage = { id: newId("u"), role: "user", content: coderTaskPrompt(task, note) };
+              try {
+                const text = await generateQuiet([...history, prompt], "coder", controller.signal, (chars) => setLane(task.id, { chars }));
+                setLane(task.id, { state: "done" });
+                setTask(task.id, { status: "completed" });
+                return { task, text, files: streamedFiles(text, true) };
+              } catch {
+                setLane(task.id, { state: "failed" });
+                setTask(task.id, { status: "failed" });
+                return { task, text: "", files: {} as Record<string, WorkspaceFile> };
+              }
+            });
+            clearInterval(watch);
+            if (stopped()) break;
+            patch({ active: "supervisor", status: "Supervisor merging results…" });
+            const merged = mergeParallelOutputs(outputs.map((output) => ({ taskId: output.task.id, files: output.files })));
+            const nextFiles = { ...filesRef.current, ...merged.files };
+            setFiles(nextFiles);
+            filesRef.current = nextFiles;
+            const summary = [
+              `**Parallel batch finished** — ${outputs.length} coder agents, ${Object.keys(merged.files).length} files merged.`,
+              ...outputs.map((output) => `- ${output.task.title}: ${Object.keys(output.files).length ? Object.keys(output.files).join(", ") : "no files"}`),
+              ...(merged.conflicts.length ? ["", `⚠️ Conflicts resolved (later task kept): ${merged.conflicts.map((c) => c.path).join(", ")}`] : []),
+            ].join("\n");
+            const reply: ChatMessage = { id: newId("a"), role: "assistant", kind: "swarm", content: [summary, ...outputs.map((output) => output.text)].join("\n\n") };
+            history = [...history, { id: newId("u"), role: "user", content: `Supervisor → Coders (parallel): ${batch.map((task) => task.title).join(" | ")}` }, reply];
+            setMessages(history);
+            patch((view) => ({ conflicts: view.conflicts + merged.conflicts.length }));
+            try {
+              await persistChat(currentId, history);
+              await saveProject({ files: nextFiles, silent: true });
+            } catch { /* saved again after the next turn */ }
+            if (outputs.every((output) => !Object.keys(output.files).length)) halted = true;
+            continue;
+          }
+          const task = first;
+          setTask(task.id, { status: "in_progress" });
           let attempts = 0;
           let passed = false;
           while (!stopped() && round < SWARM_MAX_ROUNDS) {
@@ -1059,7 +1154,7 @@ export function ChatWorkspace({
             );
           }
           setTask(task.id, { status: passed ? "completed" : "failed" });
-          if (!passed) break;
+          if (!passed) halted = true;
         }
         patch((view) => ({
           active: "supervisor",
@@ -1083,7 +1178,7 @@ export function ChatWorkspace({
         patch({ paused: false, awaitingApproval: false });
       }
     },
-    [generate, sandboxProject, runInSandbox],
+    [generate, generateQuiet, sandboxProject, runInSandbox, persistChat, saveProject],
   );
 
   const sendMessage = useCallback(
