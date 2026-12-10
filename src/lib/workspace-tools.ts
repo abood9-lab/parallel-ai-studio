@@ -48,6 +48,6 @@ export function downloadFile(name: string, data: BlobPart, type: string) {
 
 export function conversationMarkdown(messages: ChatMessage[]): string {
   return messages
-    .map((message) => `## ${message.role === "user" ? "You" : "Whiterchat"}\n\n${message.content}`)
+    .map((message) => `## ${message.role === "user" ? "You" : "Codzer"}\n\n${message.content}`)
     .join("\n\n---\n\n");
 }

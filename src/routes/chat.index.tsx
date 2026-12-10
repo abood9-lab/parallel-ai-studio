@@ -31,13 +31,13 @@ export const Route = createFileRoute("/chat/")({
   }),
   head: () => ({
     meta: [
-      { title: "Workspace — Whiterchat" },
+      { title: "Workspace — Codzer" },
       {
         name: "description",
         content:
           "Build downloadable web, Flutter, Android, iOS and desktop apps with AI and automated checks.",
       },
-      { property: "og:title", content: "Workspace — Whiterchat" },
+      { property: "og:title", content: "Workspace — Codzer" },
       {
         property: "og:description",
         content:

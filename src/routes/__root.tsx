@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Whiterchat — AI Multi-Platform App Builder" },
+      { title: "Codzer — AI Multi-Platform App Builder" },
       {
         name: "description",
         content:
           "Build downloadable web, Flutter, Android, iOS and desktop apps with AI, automated checks and cloud persistence.",
       },
-      { property: "og:title", content: "Whiterchat — AI Full-Stack Coding Workspace" },
+      { property: "og:title", content: "Codzer — AI Full-Stack Coding Workspace" },
       {
         property: "og:description",
         content:

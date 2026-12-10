@@ -19,7 +19,7 @@ export function PublicProjectCard({ project }: { project: PublicProjectSummary }
         {project.name}
       </h3>
       <p dir="auto" className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-        {project.description || "A project built with Whiterchat."}
+        {project.description || "A project built with Codzer."}
       </p>
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5"><FileCode2 className="size-3.5" />{project.total_files} files</span>

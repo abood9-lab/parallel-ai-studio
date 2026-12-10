@@ -18,8 +18,8 @@ export const Route = createFileRoute("/u/$username")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(profileQuery(params.username)),
   head: ({ loaderData }) => {
     const profile = loaderData?.profile;
-    const title = profile ? `${profile.display_name || profile.username} (@${profile.username}) — Whiterchat` : "Profile not found — Whiterchat";
-    const description = profile?.bio || (profile ? `Explore ${profile.display_name || profile.username}'s public projects on Whiterchat.` : "This Whiterchat profile could not be found.");
+    const title = profile ? `${profile.display_name || profile.username} (@${profile.username}) — Codzer` : "Profile not found — Codzer";
+    const description = profile?.bio || (profile ? `Explore ${profile.display_name || profile.username}'s public projects on Codzer.` : "This Codzer profile could not be found.");
     const image = profile?.cover_url.startsWith("https://") ? profile.cover_url : null;
     return {
       meta: [

@@ -31,10 +31,10 @@ export const Route = createFileRoute("/community")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(feedQuery(deps.postId)),
   head: () => ({
     meta: [
-      { title: "Community posts & reels — Whiterchat" },
-      { name: "description", content: "Share what you are building, publish image posts and video reels, and connect with the Whiterchat community." },
-      { property: "og:title", content: "Community posts & reels — Whiterchat" },
-      { property: "og:description", content: "Discover posts, reels, and builders shipping new ideas on Whiterchat." },
+      { title: "Community posts & reels — Codzer" },
+      { name: "description", content: "Share what you are building, publish image posts and video reels, and connect with the Codzer community." },
+      { property: "og:title", content: "Community posts & reels — Codzer" },
+      { property: "og:description", content: "Discover posts, reels, and builders shipping new ideas on Codzer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

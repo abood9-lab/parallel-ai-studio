@@ -17,8 +17,8 @@ export const Route = createFileRoute("/project/$projectId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(projectQuery(params.projectId)),
   head: ({ loaderData }) => {
     const project = loaderData?.project;
-    const title = project ? `${project.name} by ${project.owner_display_name} — Whiterchat` : "Project not found — Whiterchat";
-    const description = project?.description || (project ? `Explore ${project.name}, a public project built with Whiterchat.` : "This project is private or does not exist.");
+    const title = project ? `${project.name} by ${project.owner_display_name} — Codzer` : "Project not found — Codzer";
+    const description = project?.description || (project ? `Explore ${project.name}, a public project built with Codzer.` : "This project is private or does not exist.");
     return {
       meta: [
         { title },

@@ -131,7 +131,7 @@ export function buildPreviewHtml(
   const bridge = PREVIEW_BRIDGE + CLOUD_SDK + headExtra;
   const fileList = Object.values(files);
   if (fileList.length === 0) {
-    return `<!doctype html><html><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#64748b;background:#f8fafc;"><div>Ask Whiterchat to build an app and its live preview will render here.</div></body></html>`;
+    return `<!doctype html><html><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#64748b;background:#f8fafc;"><div>Ask Codzer to build an app and its live preview will render here.</div></body></html>`;
   }
 
   const byKey = new Map(fileList.map((file) => [file.path.toLowerCase(), file]));

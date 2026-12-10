@@ -7,12 +7,12 @@ import { BrandLogo } from "@/components/BrandLogo";
 export const Route = createFileRoute("/admin/storage")({
   head: () => ({
     meta: [
-      { title: "Admin Storage — Whiterchat" },
+      { title: "Admin Storage — Codzer" },
       {
         name: "description",
         content: "Manage Daytona volumes, active workspace sessions, and Cloudinary status.",
       },
-      { property: "og:title", content: "Admin Storage — Whiterchat" },
+      { property: "og:title", content: "Admin Storage — Codzer" },
       {
         property: "og:description",
         content: "Manage Daytona volumes, active workspace sessions, and Cloudinary status.",

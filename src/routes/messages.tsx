@@ -19,10 +19,10 @@ export const Route = createFileRoute("/messages")({
     typeof search["c"] === "string" && /^[0-9a-f-]{36}$/i.test(search["c"]) ? { c: search["c"] } : {},
   head: () => ({
     meta: [
-      { title: "Messages — Whiterchat" },
-      { name: "description", content: "Private conversations with builders in the Whiterchat community." },
-      { property: "og:title", content: "Messages — Whiterchat" },
-      { property: "og:description", content: "Private conversations with builders in the Whiterchat community." },
+      { title: "Messages — Codzer" },
+      { name: "description", content: "Private conversations with builders in the Codzer community." },
+      { property: "og:title", content: "Messages — Codzer" },
+      { property: "og:description", content: "Private conversations with builders in the Codzer community." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },

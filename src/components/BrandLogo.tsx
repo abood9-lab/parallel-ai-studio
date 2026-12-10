@@ -7,7 +7,7 @@ export function BrandLogo({ showSub = false }: { showSub?: boolean }) {
         <Zap className="h-4 w-4 fill-current" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-base font-bold tracking-tight text-foreground">Whiterchat</span>
+        <span className="text-base font-bold tracking-tight text-foreground">Codzer</span>
         {showSub && (
           <span className="text-[10px] font-medium text-muted-foreground">AI Coding Studio</span>
         )}

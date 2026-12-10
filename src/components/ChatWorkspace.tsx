@@ -1519,7 +1519,7 @@ export function ChatWorkspace({
         } ${sidebarCollapsed ? "lg:hidden" : "lg:flex"}`}
       >
         <div className="flex h-14 shrink-0 items-center justify-between px-2">
-          <Link to="/" aria-label="Whiterchat home">
+          <Link to="/" aria-label="Codzer home">
             <BrandLogo />
           </Link>
           <span className="ml-auto mr-2 text-xs font-semibold text-muted-foreground">Chat</span>

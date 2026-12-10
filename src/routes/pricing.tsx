@@ -47,13 +47,13 @@ import {
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Whiterchat" },
+      { title: "Pricing — Codzer" },
       {
         name: "description",
         content:
-          "Whiterchat plans from Free to Enterprise. Pay in SOL with your Phantom wallet and build web, Android, iOS and desktop apps with clear daily limits.",
+          "Codzer plans from Free to Enterprise. Pay in SOL with your Phantom wallet and build web, Android, iOS and desktop apps with clear daily limits.",
       },
-      { property: "og:title", content: "Pricing — Whiterchat" },
+      { property: "og:title", content: "Pricing — Codzer" },
       {
         property: "og:description",
         content:

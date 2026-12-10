@@ -24,11 +24,11 @@ export const Route = createFileRoute("/preview/$projectId")({
     typeof search["page"] === "string" ? { page: search["page"] } : {},
   head: () => ({
     meta: [
-      { title: "App preview — Whiterchat" },
-      { name: "description", content: "Full-page preview of an app built with Whiterchat." },
+      { title: "App preview — Codzer" },
+      { name: "description", content: "Full-page preview of an app built with Codzer." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "App preview — Whiterchat" },
-      { property: "og:description", content: "Full-page preview of an app built with Whiterchat." },
+      { property: "og:title", content: "App preview — Codzer" },
+      { property: "og:description", content: "Full-page preview of an app built with Codzer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -104,7 +104,7 @@ function PreviewPage() {
             This project is private, empty, or the link is incorrect. Sign in as its owner to open it.
           </p>
           <Link to="/" className="mt-6 inline-flex text-sm font-medium text-primary hover:underline">
-            Back to Whiterchat
+            Back to Codzer
           </Link>
         </div>
       </main>

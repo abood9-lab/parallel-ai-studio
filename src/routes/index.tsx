@@ -21,17 +21,18 @@ import { ModelSelector } from "@/components/ModelSelector";
 import { AuthModal } from "@/components/AuthModal";
 import { ModeSelector } from "@/components/ModeSelector";
 import { PlatformSelector } from "@/components/PlatformSelector";
+import { HomepageSections, CodzerFooter, ProductShowcase } from "@/components/home/CodzerHomepage";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Whiterchat — Where Ideas Begin" },
+      { title: "Codzer — From imagination to creation" },
       {
         name: "description",
         content:
           "Build downloadable web, Flutter, Android, iPhone and desktop apps with AI, live code and automated checks in a cloud terminal.",
       },
-      { property: "og:title", content: "Whiterchat — Where Ideas Begin" },
+      { property: "og:title", content: "Codzer — From imagination to creation" },
       {
         property: "og:description",
         content:
@@ -43,64 +44,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const FEATURES = [
-  {
-    icon: Code2,
-    title: "Live code",
-    text: "Watch each file being typed in real time, and follow along as the app takes shape.",
-  },
-  {
-    icon: ListChecks,
-    title: "Guided planning",
-    text: "Plan mode asks a few focused questions first, then hands you a clear, structured plan to approve.",
-  },
-  {
-    icon: Eye,
-    title: "Instant preview",
-    text: "Preview web apps with phone, tablet and desktop views; native projects include a clear setup guide.",
-  },
-  {
-    icon: TerminalSquare,
-    title: "Cloud terminal",
-    text: "Run real commands in a private Linux sandbox attached to your project.",
-  },
-  {
-    icon: KeyRound,
-    title: "Safe API keys",
-    text: "When a project needs a private key you are asked in a secure window. Keys are encrypted and never shown to the AI.",
-  },
-  {
-    icon: Cpu,
-    title: "Your choice of model",
-    text: "Use the built-in model or switch to OpenRouter, Groq or Gemini whenever you like.",
-  },
-];
-
-const MODELS = [
-  "GPT",
-  "Claude",
-  "Gemini",
-  "Llama",
-  "DeepSeek",
-  "Mistral",
-  "Qwen",
-  "Groq",
-  "OpenRouter",
-];
-
-const STATS = [
-  ["< 60s", "From prompt to preview"],
-  ["100+", "AI models to choose from"],
-  ["6", "Project platforms"],
-  ["24/7", "Cloud terminal"],
-] as const;
-
-const STEPS = [
-  ["Describe", "Write what you want in plain words, in any language."],
-  ["Review", "Answer a few questions, read the plan, and approve it."],
-  ["Ship", "Watch it get built, test it in the preview, and download the code."],
-] as const;
 
 function Index() {
   const navigate = useNavigate();
@@ -248,11 +191,11 @@ function Index() {
             Web · Flutter · Android · iPhone · Desktop
           </span>
           <h1 className="mt-6 text-5xl font-bold leading-[1.02] tracking-tighter sm:text-7xl">
-            Say it. <span className="text-gradient">See it built.</span>
+            Big ideas. <span className="text-gradient">Real possibilities.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Describe your web, mobile or desktop app in any language. Get a complete source project,
-            automated checks and a real terminal beside it.
+            Your imagination, amplified. Create web, mobile and desktop apps with an AI team, live
+            previews and a cloud workspace — all in one place.
           </p>
 
           <form
@@ -303,140 +246,13 @@ function Index() {
               </button>
             </div>
           </form>
-
         </div>
 
-        <div
-          id="product"
-          className="reveal-up relative mx-auto mt-20 max-w-5xl scroll-mt-24"
-          style={{ animationDelay: "200ms" }}
-        >
-          <div aria-hidden className="hero-glow-ring absolute -inset-10 rounded-full" />
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-elevated">
-            <video
-              src="/videos/build-demo.mp4"
-              poster="/videos/build-demo.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-label="Demo: a prompt is sent, the AI writes the code and the site appears in the live preview"
-              className="block aspect-[1280/760] w-full rounded-2xl bg-card object-cover"
-            />
-          </div>
-        </div>
+        <ProductShowcase />
       </section>
 
-      <section aria-label="Supported AI" className="border-y border-border bg-card/40 py-8">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-          Powered by the best models
-        </p>
-        <div className="marquee mt-5 overflow-hidden">
-          <div className="marquee-track flex w-max gap-12 pr-12">
-            {[...MODELS, ...MODELS].map((m, i) => (
-              <span
-                key={i}
-                className="whitespace-nowrap text-lg font-semibold text-muted-foreground/70"
-              >
-                {m}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-20">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 text-center md:grid-cols-4">
-          {STATS.map(([n, l]) => (
-            <div key={l}>
-              <p className="stat-number text-4xl font-bold tracking-tighter sm:text-5xl">{n}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{l}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="features" className="scroll-mt-20 px-5 pb-24">
-        <div className="mx-auto max-w-6xl">
-          <p className="font-mono text-xs text-primary">// features</p>
-          <h2 className="mt-3 max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-            Everything between the idea and <span className="text-gradient">the running app.</span>
-          </h2>
-          <div className="mt-12 grid auto-rows-[minmax(200px,auto)] gap-4 md:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, text }, i) => (
-              <article
-                key={title}
-                onMouseMove={(e) => {
-                  const r = e.currentTarget.getBoundingClientRect();
-                  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-                }}
-                className={`bento-card flex flex-col p-7 ${i === 0 || i === 3 || i === 5 ? "md:col-span-2" : ""}`}
-              >
-                <span className="send-orb relative flex size-11 items-center justify-center rounded-2xl text-primary-foreground">
-                  <Icon className="size-5" />
-                </span>
-                <h3 className="relative mt-auto pt-8 text-xl font-semibold tracking-tight">
-                  {title}
-                </h3>
-                <p className="relative mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  {text}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how" className="scroll-mt-20 border-t border-border px-5 py-24">
-        <div className="mx-auto max-w-6xl">
-          <p className="font-mono text-xs text-primary">// how it works</p>
-          <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            From words to a live app in three steps.
-          </h2>
-          <div className="relative mt-14 grid gap-6 md:grid-cols-3">
-            <div
-              aria-hidden
-              className="absolute left-0 right-0 top-6 hidden h-px bg-linear-to-r from-transparent via-primary/50 to-transparent md:block"
-            />
-            {STEPS.map(([title, text], index) => (
-              <div key={title} className="relative">
-                <span className="send-orb relative flex size-12 items-center justify-center rounded-full font-mono text-sm font-bold text-primary-foreground">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-5 text-xl font-semibold tracking-tight">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 pb-24">
-        <div className="hero-aurora relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-card px-6 py-16 text-center shadow-elevated">
-          <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">
-            Your next app is <span className="text-gradient">one prompt away.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-            Start free. No setup, no credit card.
-          </p>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="send-orb mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105"
-          >
-            Start building <ArrowRight className="size-4" />
-          </button>
-        </div>
-      </section>
-
-      <footer className="border-t border-border px-5 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <BrandLogo showSub />
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Whiterchat. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      <HomepageSections />
+      <CodzerFooter />
 
       <AuthModal
         isOpen={authModalOpen}

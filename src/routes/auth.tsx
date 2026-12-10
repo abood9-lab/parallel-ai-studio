@@ -19,12 +19,12 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign In — Whiterchat" },
-      { name: "description", content: "Sign in or create your Whiterchat AI workspace account." },
-      { property: "og:title", content: "Sign In — Whiterchat" },
+      { title: "Sign In — Codzer" },
+      { name: "description", content: "Sign in or create your Codzer AI workspace account." },
+      { property: "og:title", content: "Sign In — Codzer" },
       {
         property: "og:description",
-        content: "Sign in or create your Whiterchat AI workspace account.",
+        content: "Sign in or create your Codzer AI workspace account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -17,3 +17,9 @@
 - [ ] One-click deployment with custom domains
 - [ ] Real-time collaboration with team roles
 - [ ] Old roadmap: chat history pins/folders, daily usage, images to AI, web search, remove prompt suggestions
+
+## Current homepage request
+- [ ] Rebrand visible identity to Codzer without changing the homepage prompt box
+- [ ] Create polished homepage imagery, explanatory sections and giant footer wordmark
+- [ ] Add working About, Privacy and Terms navigation
+- [ ] Verify desktop/mobile appearance and prompt preservation

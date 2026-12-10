@@ -19,6 +19,6 @@ describe("Workspace files", () => {
     expect(strFromU8(entry)).toBe("console.log('saved edit')");
   });
   it("preserves both sides of an exported conversation", () => {
-    expect(conversationMarkdown([{ id: "u", role: "user", content: "Build a notebook" }, { id: "a", role: "assistant", content: "Notebook created" }])).toBe("## You\n\nBuild a notebook\n\n---\n\n## Whiterchat\n\nNotebook created");
+    expect(conversationMarkdown([{ id: "u", role: "user", content: "Build a notebook" }, { id: "a", role: "assistant", content: "Notebook created" }])).toBe("## You\n\nBuild a notebook\n\n---\n\n## Codzer\n\nNotebook created");
   });
 });

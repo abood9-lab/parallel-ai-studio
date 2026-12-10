@@ -31,10 +31,10 @@ export const Route = createFileRoute("/explore")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(communityQuery(deps.query)),
   head: () => ({
     meta: [
-      { title: "Explore builders — Whiterchat" },
-      { name: "description", content: "Search Whiterchat builders by name or skill, discover trending posts, and message the people behind the projects." },
-      { property: "og:title", content: "Explore builders — Whiterchat" },
-      { property: "og:description", content: "Search builders, see trending posts and explore published apps on Whiterchat." },
+      { title: "Explore builders — Codzer" },
+      { name: "description", content: "Search Codzer builders by name or skill, discover trending posts, and message the people behind the projects." },
+      { property: "og:title", content: "Explore builders — Codzer" },
+      { property: "og:description", content: "Search builders, see trending posts and explore published apps on Codzer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -84,7 +84,7 @@ function ExplorePage() {
         <section className="app-backdrop relative overflow-hidden px-5 pb-12 pt-16 text-center sm:pt-20">
           <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0" />
           <div className="relative mx-auto max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-muted-foreground"><Users className="size-3.5 text-primary" />The Whiterchat community</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-muted-foreground"><Users className="size-3.5 text-primary" />The Codzer community</span>
             <h1 className="mt-5 text-4xl font-bold tracking-tighter sm:text-6xl">Find builders.<br /><span className="text-gradient">See what they're shipping.</span></h1>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">Search by name, username, role, or skill. Open a profile, explore published projects, or send a private message.</p>
             <form
@@ -204,7 +204,7 @@ function BuilderCard({ profile }: { profile: PublicProfile }) {
         {profile.job_title && <span dir="auto" className="inline-flex min-w-0 items-center gap-1.5"><Briefcase className="size-3.5 shrink-0" /><span className="truncate">{profile.job_title}</span></span>}
         {profile.location && <span dir="auto" className="inline-flex min-w-0 items-center gap-1.5"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{profile.location}</span></span>}
       </div>
-      <p dir="auto" className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{profile.bio || "Building something new with Whiterchat."}</p>
+      <p dir="auto" className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{profile.bio || "Building something new with Codzer."}</p>
       <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
         {profile.skills_tags.slice(0, 3).map((s) => <span key={s} className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary">{s}</span>)}
       </div>

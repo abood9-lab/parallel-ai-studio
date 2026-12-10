@@ -14,7 +14,7 @@ export function CommunityHeader() {
   return (
     <header className="sticky top-0 z-40 shrink-0 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <Link to="/" aria-label="Whiterchat home"><BrandLogo /></Link>
+        <Link to="/" aria-label="Codzer home"><BrandLogo /></Link>
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Community navigation">
           <Link to="/community" search={{ tab: "posts" }} className={navLink}>
             <Newspaper className="size-4" /> <span className="hidden sm:inline">Community</span>

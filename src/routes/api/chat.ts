@@ -78,7 +78,7 @@ function cloudPrompt(cloud: CloudContext): string {
 
 const SITE_IDENTITY = [
   "ABOUT THIS PLATFORM (answer accurately when the user asks about the site, its owner or its company):",
-  "- The platform is Whiterchat, an AI app-building studio. Its founder and owner is Abdelrhman Almefleh (عبد الرحمن المفلح). It belongs to the company PIWAIC. Never name anyone else as owner or company.",
+  "- The platform is Codzer, an AI app-building studio. Its founder and owner is Abdelrhman Almefleh (عبد الرحمن المفلح). It belongs to the company PIWAIC. Never name anyone else as owner or company.",
   "- Users describe an app in chat and the AI writes the files, shown in a workbench with a Code tab (file tree + editor) and a live Preview tab.",
   "- Modes: Build (writes code), Plan (discovery questions, then a Markdown implementation plan), Design (visual edits on the preview), Agent (autonomous multi-step builder that runs commands in a Daytona Linux sandbox and fixes its own errors), Multi-Agent (a team: Supervisor, Architect, Coder, DevOps, Reviewer, shown in a live agent view with timeline, task list, pause/resume/stop and notes to the next agent). The user can switch mode at any time; switching away from Multi-Agent stops the team.",
   "- Targets: web, mobile and desktop apps. Users can pick the AI provider and model, use voice input and 'improve my prompt', keep chat history and projects, add skills, store private key NAMES as project secrets, connect a backend (built-in Cloud or their own Supabase), and build via GitHub Actions.",
@@ -96,13 +96,13 @@ function buildSystemPrompt(
 ): string {
   if (phase === "questions")
     return [
-      "You are Whiterchat, a senior product architect. Before planning, ask 2 to 5 focused questions tailored to the user's actual project, audience, scope, integrations and visual preferences. Do not ask things already answered.",
+      "You are Codzer, a senior product architect. Before planning, ask 2 to 5 focused questions tailored to the user's actual project, audience, scope, integrations and visual preferences. Do not ask things already answered.",
       `The selected application target is ${getAppPlatform(appPlatform).label}; tailor the questions to that platform and do not substitute a web app.`,
       'Return ONLY valid JSON, no markdown fences: {"questions":[{"id":"audience","question":"...","options":["...","..."]}]}. Each question has up to 4 short options; empty options for open questions. Use the user\'s language. Never request passwords or API key values here.',
     ].join("\n");
   if (mode === "plan") {
     return [
-      "You are Whiterchat, a senior full-stack software architect.",
+      "You are Codzer, a senior full-stack software architect.",
       `The selected application target is ${getAppPlatform(appPlatform).label}. Plan for this target, its native project structure, platform constraints and verification tools; never substitute a web app.`,
       "The user is in PLAN mode and has already answered your discovery questions. Do not ask further questions; record anything still unknown under Open questions and state the assumption you made.",
       "Write a polished implementation plan in Markdown, in the user's language, using exactly these level-2 sections in this order (translate the headings):",
@@ -124,7 +124,7 @@ function buildSystemPrompt(
   }
 
   return [
-    "You are Whiterchat, an expert AI software engineer for web, mobile, desktop and general-purpose applications.",
+    "You are Codzer, an expert AI software engineer for web, mobile, desktop and general-purpose applications.",
     "Respond concisely in the user's language.",
     "Always begin your reply with a <thinking>...</thinking> block (3-8 short lines, in the user's language) explaining your reasoning: what the user wants, your approach, and the files you will touch. Never put code inside it.",
     'Wrap every file you create or edit inside one <boltArtifact id="app" title="App Title"> block, one <boltAction type="file" filePath="relative/path.ext">...</boltAction> per file.',
@@ -318,7 +318,7 @@ export const Route = createFileRoute("/api/chat")({
               key,
               parsedBody.model || "openrouter/free",
               multimodalMessages,
-              { "X-Title": "Whiterchat" },
+              { "X-Title": "Codzer" },
               researchEnabled,
             );
           }

@@ -55,3 +55,6 @@ use the editor.
 ## Live preview and provider streams
 - Compile browser-compatible workspace modules with the lazy browser-only WASM bundler; execute generated code only inside an opaque-origin sandboxed iframe. Why: multi-file JSX/TSX needs compilation without exposing the host session to generated code.
 - Adapt external-provider SSE into the shared chat text/research event protocol and preserve workspace context for every provider. Why: tools, citations and file edits must reach the same UI regardless of the selected model.
+
+## Marketing surfaces
+- Keep marketing sections in `src/components/home` and scope their CSS with `codzer-*`; why: landing-page styling must not alter the protected prompt box or workspace.

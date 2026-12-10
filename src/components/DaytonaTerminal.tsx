@@ -315,7 +315,7 @@ export function DaytonaTerminal({
       >
         {lines.length === 0 && (
           <div className="text-terminal-muted">
-            <p>Whiterchat cloud terminal · powered by Daytona</p>
+            <p>Codzer cloud terminal · powered by Daytona</p>
             <p>
               {running
                 ? "Connected. Your files live in ~/workspace — try a command below."
