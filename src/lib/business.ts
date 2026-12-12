@@ -111,7 +111,8 @@ export async function sendFundingInterest(input: {
   const { data, error } = await supabase.rpc("send_funding_interest", {
     p_listing_id: input.listingId,
     p_contact_email: input.contactEmail.trim(),
-    p_proposed_amount_usd: input.proposedAmountUsd,
+    // The generated RPC input type omits null although the SQL argument explicitly accepts it.
+    p_proposed_amount_usd: input.proposedAmountUsd as number,
     p_message: message,
   });
   if (error) throw new Error(error.message || "Could not send your introduction");
