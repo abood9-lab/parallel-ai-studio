@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Current request: professional /business funding portal with paid priority, one rotating free discovery slot per UTC day, founder listing, watchlist, investor introductions and real direct messages
 - [x] Import the project and connect it to Lovable Cloud (database, storage, sign-in, AI)
 - [x] Project checkpoints: automatic version before each AI change, compare and one-click restore
 - [x] Mobile preview: QR code that opens the project's public page on a phone

@@ -493,6 +493,169 @@ export type Database = {
           },
         ]
       }
+      funding_interests: {
+        Row: {
+          contact_email: string
+          created_at: string
+          founder_id: string
+          id: string
+          investor_id: string
+          listing_id: string
+          message: string
+          proposed_amount_usd: number | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_email: string
+          created_at?: string
+          founder_id: string
+          id?: string
+          investor_id: string
+          listing_id: string
+          message: string
+          proposed_amount_usd?: number | null
+          status?: string
+        }
+        Update: {
+          contact_email?: string
+          created_at?: string
+          founder_id?: string
+          id?: string
+          investor_id?: string
+          listing_id?: string
+          message?: string
+          proposed_amount_usd?: number | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funding_interests_founder_id_fkey"
+            columns: ["founder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funding_interests_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funding_interests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "funding_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funding_projects: {
+        Row: {
+          category: string
+          created_at: string
+          deck_url: string
+          description: string
+          equity_offered: number
+          founder_id: string
+          funding_goal_usd: number
+          id: string
+          project_id: string
+          stage: string
+          status: string
+          tagline: string
+          traction: string
+          updated_at: string
+          website_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          deck_url?: string
+          description: string
+          equity_offered: number
+          founder_id: string
+          funding_goal_usd: number
+          id?: string
+          project_id: string
+          stage: string
+          status?: string
+          tagline: string
+          traction?: string
+          updated_at?: string
+          website_url?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deck_url?: string
+          description?: string
+          equity_offered?: number
+          founder_id?: string
+          funding_goal_usd?: number
+          id?: string
+          project_id?: string
+          stage?: string
+          status?: string
+          tagline?: string
+          traction?: string
+          updated_at?: string
+          website_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funding_projects_founder_id_fkey"
+            columns: ["founder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funding_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funding_saved: {
+        Row: {
+          created_at: string
+          investor_id: string
+          listing_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          investor_id: string
+          listing_id: string
+        }
+        Update: {
+          created_at?: string
+          investor_id?: string
+          listing_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funding_saved_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funding_saved_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "funding_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       github_connections: {
         Row: {
           avatar_url: string
@@ -520,6 +683,54 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      investor_profiles: {
+        Row: {
+          bio: string
+          created_at: string
+          firm_name: string
+          focus_areas: string[]
+          investor_type: string
+          linkedin_url: string
+          ticket_max_usd: number
+          ticket_min_usd: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          created_at?: string
+          firm_name?: string
+          focus_areas?: string[]
+          investor_type?: string
+          linkedin_url?: string
+          ticket_max_usd?: number
+          ticket_min_usd?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string
+          created_at?: string
+          firm_name?: string
+          focus_areas?: string[]
+          investor_type?: string
+          linkedin_url?: string
+          ticket_max_usd?: number
+          ticket_min_usd?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investor_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       legacy_user_imports: {
         Row: {
@@ -663,6 +874,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_type: string
           bio: string
           cover_url: string
           created_at: string
@@ -681,6 +893,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_type?: string
           bio?: string
           cover_url?: string
           created_at?: string
@@ -698,6 +911,7 @@ export type Database = {
           website?: string
         }
         Update: {
+          account_type?: string
           bio?: string
           cover_url?: string
           created_at?: string
@@ -1210,6 +1424,53 @@ export type Database = {
           unread_count: number
         }[]
       }
+      list_funding_interests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contact_email: string
+          created_at: string
+          direction: string
+          id: string
+          investor_id: string
+          investor_name: string
+          investor_photo_url: string
+          investor_username: string
+          listing_id: string
+          message: string
+          project_id: string
+          project_title: string
+          proposed_amount_usd: number
+          status: string
+        }[]
+      }
+      list_funding_projects: {
+        Args: { p_category?: string; p_search?: string; p_stage?: string }
+        Returns: {
+          already_contacted: boolean
+          category: string
+          created_at: string
+          deck_url: string
+          description: string
+          equity_offered: number
+          founder_id: string
+          founder_name: string
+          founder_photo_url: string
+          founder_username: string
+          funding_goal_usd: number
+          id: string
+          interest_count: number
+          is_daily_pick: boolean
+          is_discovery: boolean
+          is_priority: boolean
+          project_id: string
+          saved: boolean
+          stage: string
+          tagline: string
+          title: string
+          traction: string
+          website_url: string
+        }[]
+      }
       list_public_project_files: {
         Args: { p_project_id: string }
         Returns: {
@@ -1253,7 +1514,31 @@ export type Database = {
           website: string
         }[]
       }
+      send_funding_interest: {
+        Args: {
+          p_contact_email: string
+          p_listing_id: string
+          p_message: string
+          p_proposed_amount_usd: number
+        }
+        Returns: string
+      }
       start_dm_conversation: { Args: { p_other: string }; Returns: string }
+      submit_funding_project: {
+        Args: {
+          p_category: string
+          p_deck_url?: string
+          p_description: string
+          p_equity_offered: number
+          p_funding_goal_usd: number
+          p_project_id: string
+          p_stage: string
+          p_tagline: string
+          p_traction?: string
+          p_website_url?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
