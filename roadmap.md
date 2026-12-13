@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Current request: finish professional /business route, navigation, business signup, investor/founder workspaces, watchlist, introductions and browser verification; paid-only priority and daily free rotation are enforced in Cloud
+- [x] Professional /business route, navigation, business signup, investor/founder workspaces, watchlist and introductions; paid-only priority and daily free rotation enforced in Cloud; public desktop/mobile flows browser-verified
+- [ ] Authenticated funding listing/contact end-to-end check (blocked: permission to create a test account was declined)
 - [x] Import the project and connect it to Lovable Cloud (database, storage, sign-in, AI)
 - [x] Project checkpoints: automatic version before each AI change, compare and one-click restore
 - [x] Mobile preview: QR code that opens the project's public page on a phone

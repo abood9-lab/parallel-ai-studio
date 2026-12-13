@@ -58,3 +58,6 @@ use the editor.
 
 ## Marketing surfaces
 - Keep marketing sections in `src/components/home` and scope their CSS with `codzer-*`; why: landing-page styling must not alter the protected prompt box or workspace.
+
+## Business portal
+- Keep Business screens in `src/components/business`, with funding visibility and introductions enforced by Cloud functions and RLS rather than client checks; why: paid placement and private founder contact must not be bypassable.
