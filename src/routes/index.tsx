@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   SendHorizontal,
   Code2,
   Cpu,
@@ -124,6 +125,9 @@ function Index() {
             <a href="#how" className="transition-colors hover:text-foreground">
               How it works
             </a>
+            <Link to="/business" className="transition-colors hover:text-foreground">
+              Business
+            </Link>
             <Link
               to="/community"
               search={{ tab: "posts" }}
@@ -143,6 +147,13 @@ function Index() {
             </Link>
           </nav>
           <div className="flex items-center gap-2">
+            <Link
+              to="/business"
+              aria-label="Open Codzer Business"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
+            >
+              <BriefcaseBusiness className="size-4" />
+            </Link>
             <Link
               to="/community"
               search={{ tab: "posts" }}

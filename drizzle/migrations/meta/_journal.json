@@ -43,6 +43,13 @@
       "when": 1797059764712,
       "tag": "0005_create_business_funding_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797141966457,
+      "tag": "0006_enforce_paid_funding_priority",
+      "breakpoints": true
     }
   ]
 }

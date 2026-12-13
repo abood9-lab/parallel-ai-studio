@@ -364,6 +364,7 @@ export function CodzerFooter() {
             <span>CREATE</span>
             <Link to="/chat">Workspace</Link>
             <Link to="/pricing">Pricing</Link>
+            <Link to="/business">Business</Link>
             <Link to="/community" search={{ tab: "posts" }}>
               Community
             </Link>

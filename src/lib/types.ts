@@ -88,4 +88,5 @@ export interface UserProfile {
   website?: string;
   github_username?: string;
   skills_tags?: string[];
+  account_type: "builder" | "business";
 }

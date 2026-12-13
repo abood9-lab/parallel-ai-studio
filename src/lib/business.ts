@@ -1,12 +1,19 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { isPaidPlan } from "@/lib/plans";
 
-export type FundingProject = Database["public"]["Functions"]["list_funding_projects"]["Returns"][number];
-export type FundingInterest = Database["public"]["Functions"]["list_funding_interests"]["Returns"][number];
+export type BusinessView = "discover" | "watchlist" | "introductions" | "founder";
+export type FundingProject =
+  Database["public"]["Functions"]["list_funding_projects"]["Returns"][number];
+export type FundingInterest =
+  Database["public"]["Functions"]["list_funding_interests"]["Returns"][number];
 export type OwnFundingProject = Database["public"]["Tables"]["funding_projects"]["Row"];
 export type InvestorProfile = Database["public"]["Tables"]["investor_profiles"]["Row"];
-export type PublicProjectOption = Pick<Database["public"]["Tables"]["projects"]["Row"], "id" | "name" | "description" | "updated_at">;
+export type PublicProjectOption = Pick<
+  Database["public"]["Tables"]["projects"]["Row"],
+  "id" | "name" | "description" | "updated_at"
+>;
 
 export const FUNDING_CATEGORIES = [
   ["ai", "AI & Machine Learning"],
@@ -38,7 +45,11 @@ export const INVESTOR_TYPES = [
 export const fundingFormSchema = z.object({
   projectId: z.string().min(1, "Choose a project"),
   tagline: z.string().trim().min(5, "Use at least 5 characters").max(160),
-  description: z.string().trim().min(40, "Tell investors a little more (at least 40 characters)").max(2500),
+  description: z
+    .string()
+    .trim()
+    .min(40, "Tell investors a little more (at least 40 characters)")
+    .max(2500),
   category: z.enum(FUNDING_CATEGORIES.map(([value]) => value) as [string, ...string[]]),
   stage: z.enum(FUNDING_STAGES.map(([value]) => value) as [string, ...string[]]),
   fundingGoalUsd: z.coerce.number().int().min(1000).max(100000000),
@@ -50,29 +61,34 @@ export const fundingFormSchema = z.object({
 
 export type FundingFormValues = z.infer<typeof fundingFormSchema>;
 
-export const investorProfileSchema = z.object({
-  firmName: z.string().trim().max(120),
-  investorType: z.enum(INVESTOR_TYPES.map(([value]) => value) as [string, ...string[]]),
-  ticketMinUsd: z.coerce.number().int().min(0),
-  ticketMaxUsd: z.coerce.number().int().min(0),
-  focusAreas: z.array(z.string()).max(9),
-  bio: z.string().trim().max(1200),
-  linkedinUrl: z.union([z.literal(""), z.string().url().startsWith("https://")]),
-}).refine((value) => value.ticketMaxUsd >= value.ticketMinUsd, {
-  message: "Maximum ticket must be greater than or equal to minimum ticket",
-  path: ["ticketMaxUsd"],
-});
+export const investorProfileSchema = z
+  .object({
+    firmName: z.string().trim().max(120),
+    investorType: z.enum(INVESTOR_TYPES.map(([value]) => value) as [string, ...string[]]),
+    ticketMinUsd: z.coerce.number().int().min(0),
+    ticketMaxUsd: z.coerce.number().int().min(0),
+    focusAreas: z.array(z.string()).max(9),
+    bio: z.string().trim().max(1200),
+    linkedinUrl: z.union([z.literal(""), z.string().url().startsWith("https://")]),
+  })
+  .refine((value) => value.ticketMaxUsd >= value.ticketMinUsd, {
+    message: "Maximum ticket must be greater than or equal to minimum ticket",
+    path: ["ticketMaxUsd"],
+  });
 
 export type InvestorProfileValues = z.infer<typeof investorProfileSchema>;
 
 export const businessKeys = {
-  opportunities: (search: string, category: string, stage: string) => ["business", "opportunities", search, category, stage] as const,
+  opportunities: (search: string, category: string, stage: string) =>
+    ["business", "opportunities", search, category, stage] as const,
   introductions: (userId?: string) => ["business", "introductions", userId ?? "anon"] as const,
   founder: (userId?: string) => ["business", "founder", userId ?? "anon"] as const,
   investor: (userId?: string) => ["business", "investor", userId ?? "anon"] as const,
 };
 
-export async function fetchFundingProjects(input: { search?: string; category?: string; stage?: string } = {}) {
+export async function fetchFundingProjects(
+  input: { search?: string; category?: string; stage?: string } = {},
+) {
   const { data, error } = await supabase.rpc("list_funding_projects", {
     p_search: input.search?.trim().slice(0, 100) ?? "",
     p_category: input.category ?? "",
@@ -85,9 +101,14 @@ export async function fetchFundingProjects(input: { search?: string; category?: 
 export async function setFundingSaved(project: FundingProject, saved: boolean, userId: string) {
   const query = saved
     ? supabase.from("funding_saved").upsert({ listing_id: project.id, investor_id: userId })
-    : supabase.from("funding_saved").delete().eq("listing_id", project.id).eq("investor_id", userId);
+    : supabase
+        .from("funding_saved")
+        .delete()
+        .eq("listing_id", project.id)
+        .eq("investor_id", userId);
   const { error } = await query;
-  if (error) throw new Error(saved ? "Could not save this project" : "Could not remove this project");
+  if (error)
+    throw new Error(saved ? "Could not save this project" : "Could not remove this project");
 }
 
 export async function fetchFundingInterests() {
@@ -103,9 +124,14 @@ export async function sendFundingInterest(input: {
   message: string;
 }) {
   const message = input.message.trim();
-  if (message.length < 40 || message.length > 2000) throw new Error("Write an introduction between 40 and 2,000 characters");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.contactEmail.trim())) throw new Error("Enter a valid contact email");
-  if (input.proposedAmountUsd !== null && (!Number.isInteger(input.proposedAmountUsd) || input.proposedAmountUsd <= 0)) {
+  if (message.length < 40 || message.length > 2000)
+    throw new Error("Write an introduction between 40 and 2,000 characters");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.contactEmail.trim()))
+    throw new Error("Enter a valid contact email");
+  if (
+    input.proposedAmountUsd !== null &&
+    (!Number.isInteger(input.proposedAmountUsd) || input.proposedAmountUsd <= 0)
+  ) {
     throw new Error("Indicative amount must be a positive whole number");
   }
   const { data, error } = await supabase.rpc("send_funding_interest", {
@@ -121,12 +147,22 @@ export async function sendFundingInterest(input: {
 }
 
 export async function fetchFounderWorkspace() {
-  const [{ data: listings, error: listingsError }, { data: projects, error: projectsError }, { data: subscription, error: subscriptionError }] = await Promise.all([
+  const [
+    { data: listings, error: listingsError },
+    { data: projects, error: projectsError },
+    { data: subscription, error: subscriptionError },
+  ] = await Promise.all([
     supabase.from("funding_projects").select("*").order("created_at", { ascending: false }),
-    supabase.from("projects").select("id,name,description,updated_at").eq("visibility", "public").order("updated_at", { ascending: false }).limit(100),
+    supabase
+      .from("projects")
+      .select("id,name,description,updated_at")
+      .eq("visibility", "public")
+      .order("updated_at", { ascending: false })
+      .limit(100),
     supabase.from("subscriptions").select("plan,expires_at").maybeSingle(),
   ]);
-  if (listingsError || projectsError || subscriptionError) throw new Error("Could not load your founder workspace");
+  if (listingsError || projectsError || subscriptionError)
+    throw new Error("Could not load your founder workspace");
   return { listings: listings ?? [], projects: projects ?? [], subscription };
 }
 
@@ -149,7 +185,10 @@ export async function submitFundingProject(values: FundingFormValues) {
 }
 
 export async function setFundingStatus(id: string, status: "seeking" | "closed") {
-  const { error } = await supabase.from("funding_projects").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  const { error } = await supabase
+    .from("funding_projects")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", id);
   if (error) throw new Error("Could not update the listing");
 }
 
@@ -176,8 +215,22 @@ export async function saveInvestorProfile(userId: string, values: InvestorProfil
 }
 
 export async function markInterestReviewed(id: string, reviewed: boolean) {
-  const { error } = await supabase.from("funding_interests").update({ status: reviewed ? "reviewed" : "new" }).eq("id", id);
+  const { error } = await supabase
+    .from("funding_interests")
+    .update({ status: reviewed ? "reviewed" : "new" })
+    .eq("id", id);
   if (error) throw new Error("Could not update this introduction");
+}
+
+export function hasPaidPriority(
+  subscription: { plan: string; expires_at: string | null } | null,
+  now = new Date(),
+) {
+  return Boolean(
+    subscription &&
+    isPaidPlan(subscription.plan) &&
+    (!subscription.expires_at || new Date(subscription.expires_at).getTime() > now.getTime()),
+  );
 }
 
 export function formatMoney(value: number, compact = true) {

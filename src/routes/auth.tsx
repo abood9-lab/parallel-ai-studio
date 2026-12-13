@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Loader2, Mail, Lock, User, KeyRound } from "lucide-react";
+import { BriefcaseBusiness, Code2, Loader2, Mail, Lock, User, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/auth")({
       search["mode"] === "update-password"
         ? (search["mode"] as "signup" | "reset" | "update-password")
         : ("signin" as const),
+    ...(search["account"] === "business" ? { account: "business" as const } : {}),
   }),
   head: () => ({
     meta: [
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode: initialMode } = Route.useSearch();
+  const { mode: initialMode, account } = Route.useSearch();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
 
@@ -46,18 +47,28 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!authLoading && user && mode !== "update-password") {
-      void navigate({ to: "/chat", replace: true });
+  const goAfterAuth = async () => {
+    if (account === "business") {
+      if (user)
+        await supabase.from("profiles").update({ account_type: "business" }).eq("id", user.id);
+      await navigate({ to: "/business", replace: true });
+      return;
     }
-  }, [authLoading, user, mode, navigate]);
+    await navigate({ to: "/chat", replace: true });
+  };
+
+  useEffect(() => {
+    if (!authLoading && user && mode !== "update-password") void goAfterAuth();
+    // The account destination is intentionally derived from the public auth URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user?.id, mode, account, navigate]);
 
   const handleOAuth = async () => {
     setError(null);
     setLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth`,
+        redirect_uri: `${window.location.origin}/auth${account === "business" ? "?account=business" : ""}`,
       });
       if (result.error) setError(result.error.message || "Google sign-in failed");
     } catch (err) {
@@ -77,7 +88,7 @@ function AuthPage() {
         const { error: updErr } = await supabase.auth.updateUser({ password });
         if (updErr) throw updErr;
         toast.success("Password updated");
-        void navigate({ to: "/chat", replace: true });
+        void goAfterAuth();
       } else if (mode === "reset") {
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: `${window.location.origin}/auth?mode=update-password`,
@@ -90,12 +101,15 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth`,
-            data: { display_name: displayName.trim() || email.split("@")[0] },
+            data: {
+              display_name: displayName.trim() || email.split("@")[0],
+              account_type: account === "business" ? "business" : "builder",
+            },
           },
         });
         if (signUpErr) throw signUpErr;
         if (data.session) {
-          void navigate({ to: "/chat", replace: true });
+          void goAfterAuth();
         } else {
           setInfo("Check your inbox to confirm your email address, then sign in.");
         }
@@ -105,7 +119,7 @@ function AuthPage() {
           password,
         });
         if (signInErr) throw signInErr;
-        void navigate({ to: "/chat", replace: true });
+        void goAfterAuth();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
@@ -126,7 +140,9 @@ function AuthPage() {
             {mode === "signin"
               ? "Welcome back"
               : mode === "signup"
-                ? "Create your workspace"
+                ? account === "business"
+                  ? "Create your business account"
+                  : "Create your workspace"
                 : mode === "update-password"
                   ? "Choose a new password"
                   : "Verify email & set password"}
@@ -136,6 +152,52 @@ function AuthPage() {
               ? "Enter your email and we will send a link to choose a new password."
               : "Sign in to save chats, build apps, and access live previews."}
           </p>
+
+          {mode === "signup" && (
+            <fieldset className="mt-6">
+              <legend className="text-xs font-medium text-muted-foreground">
+                What brings you to Codzer?
+              </legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  aria-pressed={account !== "business"}
+                  onClick={() =>
+                    void navigate({ to: "/auth", search: { mode: "signup" }, replace: true })
+                  }
+                  className={`rounded-xl border p-3 text-left transition-colors ${account !== "business" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+                >
+                  <Code2
+                    className={`size-4 ${account !== "business" ? "text-primary" : "text-muted-foreground"}`}
+                  />
+                  <span className="mt-2 block text-xs font-semibold">I’m building</span>
+                  <span className="mt-1 block text-[10px] text-muted-foreground">
+                    Create and launch products
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={account === "business"}
+                  onClick={() =>
+                    void navigate({
+                      to: "/auth",
+                      search: { mode: "signup", account: "business" },
+                      replace: true,
+                    })
+                  }
+                  className={`rounded-xl border p-3 text-left transition-colors ${account === "business" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+                >
+                  <BriefcaseBusiness
+                    className={`size-4 ${account === "business" ? "text-primary" : "text-muted-foreground"}`}
+                  />
+                  <span className="mt-2 block text-xs font-semibold">I’m investing</span>
+                  <span className="mt-1 block text-[10px] text-muted-foreground">
+                    Discover and meet founders
+                  </span>
+                </button>
+              </div>
+            </fieldset>
+          )}
 
           {(mode === "signin" || mode === "signup") && (
             <div className="mt-6 space-y-2.5">
@@ -285,7 +347,8 @@ function AuthPage() {
         <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0" />
         <div className="relative mx-auto w-full max-w-2xl space-y-7">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
-            <span className="size-1.5 animate-pulse rounded-full bg-success" /> Real build, real preview
+            <span className="size-1.5 animate-pulse rounded-full bg-success" /> Real build, real
+            preview
           </span>
           <h2 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground xl:text-5xl">
             Describe it. <span className="text-gradient">Watch it get built.</span>
@@ -303,7 +366,11 @@ function AuthPage() {
             />
           </div>
           <div className="grid grid-cols-3 gap-3 text-xs text-muted-foreground">
-            {[["1", "Write a prompt"], ["2", "AI writes the code"], ["3", "See it in the preview"]].map(([n, t]) => (
+            {[
+              ["1", "Write a prompt"],
+              ["2", "AI writes the code"],
+              ["3", "See it in the preview"],
+            ].map(([n, t]) => (
               <div key={n} className="rounded-xl border border-border bg-card/70 p-3 backdrop-blur">
                 <span className="font-mono text-primary">0{n}</span>
                 <p className="mt-1 font-medium text-foreground">{t}</p>
